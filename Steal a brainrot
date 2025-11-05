@@ -1,0 +1,94 @@
+-- LocalScript (dán vào StarterGui)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Tạo ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "InstalStealGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Tạo Frame nhỏ chứa nút
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 70)
+frame.Position = UDim2.new(0.02, 0, 0.8, 0)
+frame.BackgroundTransparency = 0.25
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Tiêu đề nhỏ
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -10, 0, 24)
+title.Position = UDim2.new(0, 5, 0, 5)
+title.BackgroundTransparency = 1
+title.Text = "Tool UI"
+title.TextSize = 16
+title.Font = Enum.Font.SourceSansBold
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = frame
+
+-- Nút bấm
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(1, -10, 0, 36)
+btn.Position = UDim2.new(0, 5, 0, 30)
+btn.BackgroundTransparency = 0.15
+btn.Text = "Show"
+btn.Font = Enum.Font.SourceSans
+btn.TextSize = 18
+btn.TextColor3 = Color3.fromRGB(240,240,240)
+btn.Parent = frame
+
+-- Text popup lớn giữa màn hình (ẩn sẵn)
+local popup = Instance.new("TextLabel")
+popup.Size = UDim2.new(0.6, 0, 0.12, 0)
+popup.Position = UDim2.new(0.5, 0, 0.45, 0)
+popup.AnchorPoint = Vector2.new(0.5, 0.5)
+popup.BackgroundTransparency = 0.4
+popup.BackgroundColor3 = Color3.fromRGB(0,0,0)
+popup.TextColor3 = Color3.fromRGB(255, 140, 0) -- màu cam
+popup.TextStrokeTransparency = 0.4
+popup.Font = Enum.Font.BurbankSmall
+popup.TextSize = 42
+popup.Text = "" -- bắt đầu rỗng
+popup.Visible = false
+popup.Parent = screenGui
+
+-- Tween settings cho fade in/out và scale
+local tweenInfo = TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local showTween = TweenService:Create(popup, tweenInfo, {BackgroundTransparency = 0.1, TextTransparency = 0, Size = UDim2.new(0.6, 0, 0.14, 0)})
+local hideTween = TweenService:Create(popup, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 0.4, TextTransparency = 1, Size = UDim2.new(0.6, 0, 0.12, 0)})
+
+-- Hàm hiển thị message tạm thời
+local function showMessage(text, duration)
+    duration = duration or 1.6
+    popup.Text = text
+    -- reset transparencies để tween hoạt động đúng
+    popup.TextTransparency = 1
+    popup.Visible = true
+    showTween:Play()
+    -- đợi xíu, giữ, rồi hide
+    task.delay(duration, function()
+        hideTween:Play()
+        hideTween.Completed:Wait()
+        popup.Visible = false
+    end)
+end
+
+-- Khi nhấn nút: hiển thị chữ "instal steal"
+btn.MouseButton1Click:Connect(function()
+    showMessage("instal steal", 1.8)
+end)
+
+-- (Tuỳ chọn) Bật bằng phím H nữa
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputBegan:Connect(function(input, processed)
+    if processed then return end
+    if input.KeyCode == Enum.KeyCode.H then
+        showMessage("instal steal", 1.8)
+    end
+end)
